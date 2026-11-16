@@ -16,10 +16,10 @@
     "contact": "harmonia@harmonism.io"
   },
   "integrity": {
-    "backbone_sha256": "20c709b2537edf1331ec191bdb87e566890a12c7371136590b1f228f306d5349",
-    "glossary_sha256": "39256c8aa716fa3919a253404e3fb18ac94bbaddc0afd604908cb0ec6d6af813",
-    "calibrations_sha256": "2e8e3fe3ebd501d1835726df75711373dd6a9b8ab2bc2944e4829bb5e941faf9",
-    "corpus_sha256": "c10bcf49084f2f1291d698c40d84fe2587d16e6b4b202e039977b79b6fec318c"
+    "backbone_sha256": "425144bbe45872a4a8c0fa0da5fa8249e582d856d96f2890b4cfafe4b4e76e50",
+    "glossary_sha256": "519ed0754bad07e52c0894518b1f5c41a04c0d013f5d805e4dfaa4ee277e80d6",
+    "calibrations_sha256": "78980ea1a0706780758b5cb4d3fae9dc5cfd45b0f77faf507ffced85768ad570",
+    "corpus_sha256": "e9ab4a7ab9b761cb2b77390d857c8ff65688f82b3531f1fa74fb2ca40240c042"
   },
   "spec_url": "https://harmonism.io/sdip/v0.1",
   "bundle_url": "https://harmonism.io/sovereignty-bundle.zip",
