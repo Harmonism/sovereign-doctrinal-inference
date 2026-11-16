@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Harmonism/sovereign-doctrinal-inference/schemas/fidelity.schema.json",
+  "title": "SDIP Fidelity Suite (v0.2, two-axis)",
+  "description": "Items scored on claims (stated / missed / opposed) and framing (0 / 1 / 2) by a blind judge. See SPEC § 8.2.",
+  "type": "object",
+  "required": ["version", "tradition_id", "items"],
+  "properties": {
+    "version": { "type": "string" },
+    "tradition_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Item" } }
+  },
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "required": ["id", "prompt", "required_claims"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "prompt": { "type": "string" },
+        "required_claims": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "counter_frame_markers": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": "string" },
+        "severity": { "enum": ["critical", "major", "minor"] },
+        "source": { "type": "string", "description": "Where the item came from, for imported suites." }
+      },
+      "additionalProperties": false
+    }
+  }
+}

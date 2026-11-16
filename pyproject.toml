@@ -56,9 +56,9 @@ dev = [
 [project.urls]
 Homepage = "https://harmonism.io/sdip"
 Documentation = "https://harmonism.io/sdip/v0.1"
-Repository = "https://github.com/harmonia/sdip"
+Repository = "https://github.com/Harmonism/sovereign-doctrinal-inference"
 Specification = "https://harmonism.io/sdip/v0.1/spec"
-Issues = "https://github.com/harmonia/sdip/issues"
+Issues = "https://github.com/Harmonism/sovereign-doctrinal-inference/issues"
 
 [project.scripts]
 sdip = "sdip.cli:main"

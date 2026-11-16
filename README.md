@@ -6,6 +6,8 @@ The reference implementation is **Quarry**, Harmonia's AI infrastructure, and th
 
 **Status:** v0.1 Draft. Sufficient to ship a conforming implementation; federation, contribution settlement, and remote attestation are deferred to v0.2.
 
+**Fidelity, measured.** `sdip fidelity` scores any model, local or rented, on whether it answers from a tradition's backbone: claims stated, missed or opposed, and framing that holds, drifts or overrides, graded by a blind judge (SPEC § 8.2). The suite runs the same way for every tradition, the Western liberal-democratic control included.
+
 ---
 
 ## What This Is

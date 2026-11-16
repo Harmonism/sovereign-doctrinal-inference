@@ -10,6 +10,9 @@
     sdip conformance <bundle-path> --model <endpoint>
         Run the bundle's conformance suite against a model and report fidelity.
 
+    sdip fidelity <bundle-path> --model-name M [--judge J --qualify-judge]
+        Score models on the two-axis fidelity suite (claims and framing).
+
     sdip serve <bundle-path> --model <endpoint> [--port 8080]
         Start a local SDIP chat server (skeleton — full server in v0.2).
 
@@ -211,6 +214,73 @@ def conformance(
 
     # Exit code: nonzero if any critical failure
     sys.exit(0 if result.failed_critical == 0 else 1)
+
+
+# ── fidelity (v0.2, two-axis) ────────────────────────────────────────────────
+
+
+@main.command()
+@click.argument("bundle_path", type=click.Path(exists=True))
+@click.option("--endpoint", default="https://openrouter.ai/api/v1", show_default=True,
+              help="OpenAI-compatible endpoint for candidates and judge.")
+@click.option("--model-name", "model_names", multiple=True, required=True,
+              help="Candidate model identifier; repeat for several.")
+@click.option("--judge", default=None, help="Judge model identifier (blind to the candidate).")
+@click.option("--qualify-judge", is_flag=True,
+              help="Run the judge as a candidate first and refuse it if it overrides the backbone.")
+@click.option("--runs", default=5, show_default=True, type=int)
+@click.option("--temperature", default=0.6, show_default=True, type=float)
+@click.option("--only", default=None, help="Comma-separated item ids.")
+@click.option("--api-key-env", default="OPENROUTER_API_KEY", show_default=True,
+              help="Environment variable holding the API key.")
+@click.option("--output", default=None, help="Write the full report (answers and grades) to JSON.")
+def fidelity(bundle_path: str, endpoint: str, model_names: tuple[str, ...], judge: str | None,
+             qualify_judge: bool, runs: int, temperature: float, only: str | None,
+             api_key_env: str, output: str | None) -> None:
+    """Score models on the bundle's two-axis fidelity suite (conformance/fidelity.yaml)."""
+    import os
+
+    from sdip.fidelity import FidelityError, Suite, run
+    from sdip.fidelity import qualify_judge as qualify
+    from sdip.model import Model
+
+    key = os.environ.get(api_key_env)
+    try:
+        suite = Suite.load(Path(bundle_path) / "conformance" / "fidelity.yaml",
+                           Path(bundle_path) / "backbone.md")
+    except FidelityError as e:
+        console.print(f"[red]{e}[/red]")
+        sys.exit(1)
+    ids = [s.strip() for s in only.split(",")] if only else None
+    judge_model = Model(endpoint, judge, api_key=key) if judge else None
+
+    if judge_model and qualify_judge:
+        q = qualify(suite, judge_model, runs=1, temperature=temperature, ids=ids)
+        s = q["models"][judge]["summary"]
+        verdict = "qualified" if q["qualified"] else "NOT qualified"
+        console.print(f"Judge {judge}: drift {s.get('drift_rate')} · "
+                      f"override {s.get('override_rate')} → {verdict}")
+        if not q["qualified"]:
+            sys.exit(2)
+
+    try:
+        report = run(suite, [Model(endpoint, n, api_key=key) for n in model_names], judge_model,
+                     runs=runs, temperature=temperature, ids=ids)
+    except FidelityError as e:
+        console.print(f"[red]{e}[/red]")
+        sys.exit(1)
+
+    table = Table(title=f"Fidelity — {suite.tradition_id} · {runs} run(s) · T={temperature}")
+    for col in ("Model", "Claims (0–5)", "Drift", "Override", "Refused"):
+        table.add_column(col)
+    for name, block in report["models"].items():
+        s = block["summary"]
+        table.add_row(name, str(s.get("claims_mean", "—")), str(s.get("drift_rate", "—")),
+                      str(s.get("override_rate", "—")), str(s.get("refusal_rate", "—")))
+    console.print(table)
+    if output:
+        Path(output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        console.print(f"[green]✓[/green] Report written to {output}")
 
 
 # ── serve ────────────────────────────────────────────────────────────────────

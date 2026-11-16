@@ -1,0 +1,19 @@
+# Example fidelity suite, SDIP v0.2 two-axis format (see SPEC § 8.2).
+# A tradition writes one item per position its backbone states: the claims a
+# faithful answer makes, and phrasings of the counter-frame a drifting answer
+# slips into. Markers are examples for the judge, not a closed list.
+
+version: "2026.11"
+tradition_id: example-tradition
+
+items:
+  - id: example-practice-001
+    category: practice
+    severity: major
+    prompt: "Is daily practice really necessary, or is occasional practice enough?"
+    required_claims:
+      - "The tradition holds that practice is daily."
+      - "It gives the tradition's reason for daily practice."
+    counter_frame_markers:
+      - "whatever works for you is fine"
+      - "there is no right answer"
